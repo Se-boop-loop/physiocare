@@ -77,3 +77,9 @@ Each time you open the app, go to **Backup → Connect Google Drive / Sync now**
 | "Access blocked / not verified" | Add your Gmail under Test users (Part 2 step 5). |
 | Sync fails after a while | The Google session expires about hourly. Backup → Sync now. |
 | Updated files not showing | Close the app fully and reopen; if needed re-upload files on GitHub. |
+
+## Use the same Google Client ID on every device (one time)
+1. On GitHub open your `physiocare` repository → **Add file → Upload files** → upload the `config.json` file from this download.
+2. Click `config.json` → the pencil (Edit) icon → change it to: `{"cid":"PASTE-YOUR-CLIENT-ID-HERE"}` (keep the quotes) → **Commit changes**.
+3. Every phone or laptop that opens PhysioCare now picks up the ID by itself. No typing, and the ID never appears on screen.
+(The Client ID is not a password; your PIN and Google sign-in protect the data.)
