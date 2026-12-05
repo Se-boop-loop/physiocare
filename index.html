@@ -6,13 +6,13 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
 <title>PhysioCare</title>
 <style>
-:root{--bg:#fff;--soft:#f3f6f4;--ink:#1d2b2a;--mute:#5f7370;--teal:#0f766e;--sage:#cfe0d6;--line:#dbe5e1;--bad:#b4402f}
-@media(prefers-color-scheme:dark){:root{--bg:#121a19;--soft:#1b2625;--ink:#e6f0ee;--mute:#9bb1ad;--teal:#4fc3b6;--sage:#2b3d38;--line:#2c3b38;--bad:#ef8a78}}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 0 90px}
+:root{--bg:#fff;--soft:#f3f6f4;--ink:#1d2b2a;--mute:#5f7370;--teal:#0f766e;--sage:#cfe0d6;--line:#dbe5e1;--bad:#b4402f;--bgtop:#e6f7f4}
+@media(prefers-color-scheme:dark){:root{--bg:#121a19;--soft:#1b2625;--ink:#e6f0ee;--mute:#9bb1ad;--teal:#4fc3b6;--sage:#2b3d38;--line:#2c3b38;--bad:#ef8a78;--bgtop:#16302d}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,sans-serif;background:linear-gradient(var(--bgtop),var(--bg) 280px) no-repeat var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 0 96px}
 header{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
 header h1{font-size:19px;margin:0;color:var(--teal);flex:1}h2{font-size:17px;margin:18px 0 8px}main{max-width:900px;margin:0 auto;padding:8px 16px}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;background:none;color:var(--mute);padding:14px 0;font-size:12.5px}nav button.on{color:var(--teal);font-weight:600;box-shadow:inset 0 3px var(--teal)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:2px;padding:4px 4px env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;color:var(--c);padding:6px 0 8px;font-size:11.5px;font-weight:600;border-radius:12px}nav button .ic{display:block;font-size:21px;line-height:1.25}nav button.on{background:var(--c);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.card{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px}
 .card b{display:block;font-size:24px;color:var(--teal)}.card span{color:var(--mute);font-size:14px}
 .p{background:var(--teal);color:var(--bg);border:0;border-radius:10px;padding:13px 18px;font-size:16px}.s{background:var(--sage);color:var(--ink);border:0;border-radius:10px;padding:10px 14px;font-size:15px}
@@ -27,13 +27,23 @@ input[type=radio],input[type=checkbox]{width:auto}.rd{display:inline-block;margi
 .cal{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.cw,.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cw span{color:var(--mute);font-size:13px}
 .cd{aspect-ratio:1;border:0;border-radius:10px;background:var(--soft);color:var(--ink);font-size:15px;position:relative;padding:0}.cd.on{background:var(--teal);color:var(--bg)}.cd.td{outline:2px solid var(--teal)}.cd i{position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--teal)}.cd.on i{background:var(--bg)}
 .ck{display:flex;gap:12px;align-items:center;color:var(--ink);font-size:16px;padding:10px 0;border-bottom:1px solid var(--line);margin:0}.ck input{width:24px;height:24px}
+/* colour theme */
+header{background:linear-gradient(135deg,#0d9488,#2563eb);border:0}header h1{color:#fff}header .mu{color:rgba(255,255,255,.88)}
+main h2{border-left:5px solid #0d9488;padding-left:10px}main h2:nth-of-type(4n+2){border-color:#3b82f6}main h2:nth-of-type(4n+3){border-color:#8b5cf6}main h2:nth-of-type(4n+4){border-color:#f59e0b}
+.card{border-left:4px solid #0d9488}.grid>.card{border:0;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}.grid>.card b,.grid>.card span{color:#fff}.grid>.card span{opacity:.92}
+.grid>.card:nth-child(5n+1){background:linear-gradient(135deg,#0d9488,#10b981)}.grid>.card:nth-child(5n+2){background:linear-gradient(135deg,#2563eb,#6366f1)}.grid>.card:nth-child(5n+3){background:linear-gradient(135deg,#d97706,#f59e0b)}.grid>.card:nth-child(5n+4){background:linear-gradient(135deg,#e11d48,#f472b6)}.grid>.card:nth-child(5n+5){background:linear-gradient(135deg,#7c3aed,#a855f7)}
+.p,.plus{background:linear-gradient(135deg,#0d9488,#2563eb);color:#fff}.s{background:#dbeafe;color:#1e3a8a}
+.day.on,.cd.on{background:linear-gradient(135deg,#0d9488,#2563eb);color:#fff}.cd{background:#e6f7f4;color:#134e4a}.note{background:#fef3c7;color:#78350f}
+summary{border-left:4px solid #8b5cf6;padding-left:10px}
+@media(prefers-color-scheme:dark){.s{background:#1e3a5f;color:#dbeafe}.cd{background:#1d3532;color:#d9f3ef}.note{background:#4a3b12;color:#fde68a}input::-webkit-calendar-picker-indicator{filter:invert(1)}}
+input::-webkit-calendar-picker-indicator{cursor:pointer;width:22px;height:22px}
 @media print{header,nav,.noprint{display:none!important}body{padding:0}}
 </style></head><body>
 <header><button id="bk" class="s" onclick="history.back()" style="display:none">← Back</button><h1>PhysioCare</h1><span id="st" class="mu" style="font-size:12px"></span></header>
 <main id="app"></main><nav id="nav"></nav>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
-const K='physiocare_data';
+const K='physiocare_data',CID_BUILTIN='';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9),pad=n=>String(n).padStart(2,'0'),$=i=>document.getElementById(i),v=i=>$(i).value.trim();
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>ymd(new Date());
@@ -79,10 +89,10 @@ function go(x,id,init){history.pushState({v:x,id},'');setV(x,id,init)}
 function repl(x,id,init){history.replaceState({v:x,id},'');setV(x,id,init)}
 function setV(x,id,init){view=x;cur=id||null;F=init||{};msg='';ok='';render();scrollTo(0,0)}
 window.onpopstate=e=>{const s=e.state||{v:'dash'};setV(s.v,s.id)};history.replaceState({v:'dash'},'');
-const NAV=[['dash','Home'],['patients','Patients'],['appts','Appts'],['pay','Payments'],['reports','Reports'],['sync','Backup']],GRP={pd:'patients',pf:'patients',ae:'appts',ac:'appts',iv:'pay'};
+const NAV=[['dash','Home','🏠','#0d9488'],['patients','Patients','👥','#3b82f6'],['appts','Appts','📅','#8b5cf6'],['pay','Payments','💰','#d97706'],['reports','Reports','📊','#f43f5e'],['sync','Backup','☁️','#059669']],GRP={pd:'patients',pf:'patients',ae:'appts',ac:'appts',iv:'pay'};
 function render(){$('bk').style.display=(view==='dash'||locked)?'none':'';
  if(locked){$('nav').innerHTML='';$('app').innerHTML=lockv();top_();return}
- $('nav').innerHTML=NAV.map(n=>`<button class="${(GRP[view]||view)===n[0]?'on':''}" onclick="go('${n[0]}')">${n[1]}</button>`).join('');
+ $('nav').innerHTML=NAV.map(n=>`<button style="--c:${n[3]}" class="${(GRP[view]||view)===n[0]?'on':''}" onclick="go('${n[0]}')"><span class="ic">${n[2]}</span>${n[1]}</button>`).join('');
  $('app').innerHTML=V[view]();if(view==='iv')drawInv();if(view==='pay')recalc();top_()}
 const er=()=>(msg?`<div class="err">${msg}</div>`:'')+(ok?`<div class="note">${ok}</div>`:'');
 /* form helpers: typed values live in F so errors never erase them */
@@ -106,7 +116,7 @@ function lockv(){const has=localStorage.getItem('pc_pin'),I='type="password" inp
  return`<div style="max-width:320px;margin:40px auto;text-align:center"><h2 style="font-size:22px">${has?'Enter PIN':'Create a PIN'}</h2><p class="mu">${has?'PhysioCare is locked.':'Choose a 4–6 digit PIN to protect the app on this device.'}</p>${er()}<input id="pin" ${I} placeholder="PIN">${has?'':`<br><br><input id="pin2" ${I} placeholder="Repeat PIN">`}<br><br><button class="p" style="width:100%" onclick="${has?'unlock()':'setPin()'}">${has?'Unlock':'Save PIN'}</button>${has?'<p><a href="#" onclick="forgot();return false">Forgot PIN?</a></p>':''}</div>`}
 async function unlock(){if(await sha(v('pin'))===localStorage.getItem('pc_pin')){locked=false;last=Date.now();msg='';render()}else{msg='Wrong PIN.';render()}}
 async function setPin(){const a=v('pin'),b=v('pin2');if(!/^\d{4,6}$/.test(a))return fail('PIN must be 4 to 6 digits.');if(a!==b)return fail('The two PINs do not match.');localStorage.setItem('pc_pin',await sha(a));locked=false;msg='';render()}
-function forgot(){const c=localStorage.getItem('pc_cid');if(!c||!window.google)return alert('Resetting needs your Google sign-in saved on this device. Your data is safe in Google Drive.');
+function forgot(){const c=getCid();if(!c||!window.google)return alert('Resetting needs your Google sign-in saved on this device. Your data is safe in Google Drive.');
  google.accounts.oauth2.initTokenClient({client_id:c,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.access_token){tok=r.access_token;localStorage.removeItem('pc_pin');msg='Signed in with Google. Create a new PIN.';render()}}}).requestAccessToken({prompt:''})}
 const lockNow=()=>{locked=true;msg='';render()};
 ['click','touchstart','keydown'].forEach(e=>addEventListener(e,()=>last=Date.now(),true));
@@ -123,7 +133,7 @@ function markDone(id){const a=S.appts.find(x=>x.id===id);a.status='completed';a.
 function dash(){const t=today(),m=t.slice(0,7),inR=(lo,hi,f)=>S.appts.filter(a=>a.date>=lo&&a.date<=hi&&(!f||f(a))),
  ta=inR(t,t,act).sort(byT),nx=inR(tomorrow(),tomorrow(),a=>act(a)&&a.status!=='completed').sort(byT),n5=inR(dOff(2),dOff(6),a=>OPEN.includes(a.status)).sort(byT),p5=inR(dOff(-5),dOff(-1)).sort((a,b)=>byT(b,a)),
  rg=(a,b)=>fd(dOff(a)).slice(0,-5)+' – '+fd(dOff(b)).slice(0,-5);
- return(localStorage.getItem('pc_cid')&&!tok?`<div class="note">Google Drive is not connected. <button class="s sm" onclick="connect()">Reconnect</button></div>`:'')+
+ return(getCid()&&!tok?`<div class="note">Google Drive is not connected. <button class="s sm" onclick="connect()">Reconnect</button></div>`:'')+
  `<h2>Overview</h2><div class="grid"><div class="card"><b>${ta.length}</b><span>Today's appointments</span></div><div class="card"><b>${S.appts.filter(a=>a.date.slice(0,7)===m&&done(a)).length}</b><span>Completed sessions (month)</span></div><div class="card"><b>${S.appts.filter(a=>a.date.slice(0,7)===m&&OPEN.includes(a.status)).length}</b><span>To be completed (month)</span></div><div class="card"><b>${money(pendAll())}</b><span>Pending payments</span></div><div class="card"><b>${S.patients.filter(p=>p.reg.slice(0,7)===m).length}</b><span>New patients (month)</span></div></div>
  <h2>Quick actions</h2><button class="p" onclick="go('pf',null,{})">Add Patient</button> <button class="p" onclick="go('appts')">Book Appointment</button> <button class="p" onclick="go('pay')">Collect Payment</button>
  <h2>Today's appointments</h2>${atab(ta)}<br>
@@ -160,11 +170,11 @@ function delP(id){const p=pat(id);if(!confirm(`Delete ${p.name} and ALL their ap
  ['appts','docs','inv','pay'].forEach(k=>S[k]=S[k].filter(x=>x.pid!==id));S.patients=S.patients.filter(x=>x.id!==id);save();repl('patients')}
 /* APPOINTMENTS */
 const lastA=pid=>S.appts.filter(a=>a.pid===pid).sort((a,b)=>byT(b,a))[0];
-function pickP(id){const p=pat(id),l=id&&lastA(id);F.bp=id;F.bd='';if(p){F.bt=l?l.time:'';F.bu=String(l?l.dur:45);F.bv=l?l.visit:'clinic';F.ba=l&&l.addr?l.addr:p.address;F.bf=String(p.fee||lastPrice(id)||'')}render()}
+function pickP(id){const p=pat(id),l=id&&lastA(id);F.bp=id;F.bd='';if(p){F.bt=l?l.time:'';F.bu=String(l?l.dur:45);F.bv='home';F.ba=l&&l.addr?l.addr:p.address;F.bf=String(p.fee||lastPrice(id)||'')}render()}
 const bookFor=id=>{go('appts',null,{});pickP(id)};
 const tg=i=>{const d=F.bdays=F.bdays||[];d.includes(i)?d.splice(d.indexOf(i),1):d.push(i);render()};
-function appts(){const now=Date.now(),up=S.appts.filter(a=>OPEN.includes(a.status)&&en(a)>=now).sort(byT),pa=S.appts.filter(a=>!up.includes(a)).sort((a,b)=>byT(b,a)).slice(0,60);
- return`<h2>Book appointment</h2>${er()}${sel('bp','Patient',[['','Select patient'],...S.patients.filter(p=>p.status==='ongoing').map(p=>[p.id,p.name+' ('+p.code+')'])],'pickP(this.value)')}${cal('bd')}<div class="row">${tsel('bt','Time')}${sel('bu','Duration (min)',['30','45','60'])}${sel('bv','Visit',[['clinic','Clinic'],['home','Home visit']],'render()')}${inp('bf','Fee for this session (₹)','number')}</div>${F.bv==='home'?tx('ba','Home visit address',2):''}
+function appts(){F.bv=F.bv||'home';const now=Date.now(),up=S.appts.filter(a=>OPEN.includes(a.status)&&en(a)>=now).sort(byT),pa=S.appts.filter(a=>!up.includes(a)).sort((a,b)=>byT(b,a)).slice(0,60);
+ return`<h2>Book appointment</h2>${er()}${sel('bp','Patient',[['','Select patient'],...S.patients.filter(p=>p.status==='ongoing').map(p=>[p.id,p.name+' ('+p.code+')'])],'pickP(this.value)')}${cal('bd')}<div class="row">${tsel('bt','Time')}${sel('bu','Duration (min)',['30','45','60'])}${sel('bv','Visit',[['home','Home visit'],['clinic','Clinic']],'render()')}${inp('bf','Fee for this session (₹)','number')}</div>${F.bv==='home'?tx('ba','Home visit address',2):''}
  <label style="color:var(--ink)"><input type="checkbox" ${F.br?'checked':''} onchange="F.br=this.checked;F.bw=F.bw||'4';render()"> Recurring appointment</label>
  ${F.br?`<label>Repeat on</label><div class="days">${['S','M','T','W','T','F','S'].map((d,i)=>`<button class="day ${(F.bdays||[]).includes(i)?'on':''}" onclick="tg(${i})">${d}</button>`).join('')}</div>${inp('bw','For how many weeks','number','min="1" max="52"')}`:''}
  <br><button class="p" onclick="addA()">Book</button><p class="mu" style="font-size:13px">Choosing a patient fills time, duration, visit type and fee from their last visit. You can change anything.</p>
@@ -173,7 +183,7 @@ function addA(){const m=[],home=F.bv==='home',days=F.bdays||[],wk=+F.bw||0;if(!F
  if(m.length)return fail('Missing: '+m.join(', ')+'. Everything else you entered is kept.');
  const ds=[];if(F.br){const s=new Date(F.bd+'T00:00:00');for(let i=0;i<wk*7;i++){const d=new Date(s);d.setDate(s.getDate()+i);if(days.includes(d.getDay()))ds.push(ymd(d))}}else ds.push(F.bd);
  if(!ds.length)return fail('No dates match the selected days in that period.');
- const L=ds.map(d=>({id:uid(),pid:F.bp,date:d,time:F.bt,dur:+F.bu||45,visit:F.bv||'clinic',addr:home?F.ba.trim():'',status:'booked',tc:'',cr:'',fee:+F.bf||0})),bad=L.filter(a=>conflict(a));
+ const L=ds.map(d=>({id:uid(),pid:F.bp,date:d,time:F.bt,dur:+F.bu||45,visit:F.bv||'home',addr:home?F.ba.trim():'',status:'booked',tc:'',cr:'',fee:+F.bf||0})),bad=L.filter(a=>conflict(a));
  if(bad.length)return fail('Conflict on: '+bad.map(a=>fd(a.date)+' '+ft(a.time)).join(', ')+'. Nothing was booked. Change the time or dates.');
  S.appts.push(...L);save();F={};ok=L.length+' appointment'+(L.length>1?'s':'')+' booked.';render();scrollTo(0,0)}
 const aeI=id=>{const a=S.appts.find(x=>x.id===id);return{ed:a.date,et:a.time,eu:String(a.dur),ev:a.visit,ea:a.addr,ef:String(a.fee||''),es:a.status,etc:a.tc||'',er:a.cr||''}};
@@ -245,11 +255,18 @@ function reports(){const rm=F.rm||today().slice(0,7),A=S.appts.filter(a=>a.date.
 function csv(){const rm=F.rm||today().slice(0,7),A=S.appts.filter(a=>a.date.slice(0,7)===rm);dl('report-'+rm+'.csv',['Patient,ID,Booked,Done,Cancelled,No-show,Billed,Received,Pending'].concat([...new Set(A.map(a=>a.pid))].filter(pat).map(i=>{const p=pat(i);return[`"${p.name.replace(/"/g,'""')}"`,p.code,...rep(i,A),billedM(rm,i),recM(rm,i),ledger(i).pending].join(',')})).join('\n'),'text/csv')}
 function dl(n,t,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()}
 /* BACKUP + GOOGLE DRIVE */
-const syncv=()=>`<h2>Google Drive sync</h2><div class="note">${esc(sync)}. Data is stored in physiocare-data.json in your Google Drive.</div>${er()}<label>Google OAuth Client ID (remembered on this device)</label><input id="cid" value="${esc(localStorage.getItem('pc_cid')||'')}"><br><br><button class="p" onclick="connect()">${tok?'Sync now':'Connect Google Drive'}</button><h2>Security</h2><button class="s" onclick="chPin()">Change PIN</button> <button class="s" onclick="lockNow()">Lock now</button><h2>Backup</h2><button class="s" onclick="dl('physiocare-backup-'+today()+'.json',JSON.stringify(S),'application/json')">Export backup</button><label>Restore from backup file</label><input type="file" accept=".json" onchange="imp(this)">`;
+const getCid=()=>CID_BUILTIN||localStorage.getItem('pc_cid')||'';
+const connBox=()=>`<div class="card" style="margin-bottom:10px"><strong>${tok?'● Connected to Google Drive':'○ Not connected'}</strong><br>${localStorage.getItem('pc_acct')?'Drive account: <strong>'+esc(localStorage.getItem('pc_acct'))+'</strong>'+(tok?'':' (last used)'):'No Google account linked yet'}<br><small class="mu">File: physiocare-data.json</small></div>`;
+const syncv=()=>`<h2>Google Drive</h2>${connBox()}<div class="note">${esc(sync)}.</div>${er()}<button class="p" onclick="connect()">${tok?'Sync now':'Connect Google Drive'}</button> ${tok?'<button class="s" onclick="switchAcct()">Switch account</button> ':''}<button class="s sm" onclick="askCid(()=>connect())">Change Client ID</button><h2>Security</h2><button class="s" onclick="chPin()">Change PIN</button> <button class="s" onclick="lockNow()">Lock now</button><h2>Backup</h2><button class="s" onclick="dl('physiocare-backup-'+today()+'.json',JSON.stringify(S),'application/json')">Export backup</button><label>Restore from backup file</label><input type="file" accept=".json" onchange="imp(this)">`;
+function askCid(then){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:99';
+ o.innerHTML=`<div style="background:var(--bg);color:var(--ink);border-radius:16px;padding:20px;max-width:420px;width:100%"><h2 style="margin-top:0">Google OAuth Client ID</h2><p class="mu" style="font-size:14px">Paste the Client ID from Google Cloud (it ends with .apps.googleusercontent.com). It is saved on this device.</p><input id="cidv" placeholder="xxxx.apps.googleusercontent.com" value="${esc(localStorage.getItem('pc_cid')||'')}"><br><br><button class="p" id="cidok">Save &amp; connect</button> <button class="s" id="cidno">Cancel</button></div>`;
+ document.body.appendChild(o);$('cidno').onclick=()=>o.remove();$('cidok').onclick=()=>{const c=$('cidv').value.trim();if(!/\.apps\.googleusercontent\.com$/.test(c)){$('cidv').style.borderColor='#e11d48';return}localStorage.setItem('pc_cid',c);o.remove();if(then)then()}}
+const switchAcct=()=>{if(confirm('Switch Google account? The data on this device will be synced to the new account\'s Drive.'))connect(true)};
+function who(){gx('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)').then(r=>r.json()).then(j=>{if(j.user)localStorage.setItem('pc_acct',j.user.emailAddress);render()}).catch(()=>{})}
 function chPin(){const p=prompt('New PIN (4 to 6 digits):');if(p===null)return;if(!/^\d{4,6}$/.test(p))return alert('PIN must be 4 to 6 digits.');sha(p).then(h=>{localStorage.setItem('pc_pin',h);alert('PIN changed.')})}
 function imp(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.patients||!d.appts)throw 0;if(confirm('Replace current data with this backup?')){S=d;norm();save();go('dash')}}catch(e){fail('Not a valid backup file.')}};r.readAsText(f)}
-function connect(){const c=($('cid')?v('cid'):'')||localStorage.getItem('pc_cid')||'';if(!c){msg='Enter your Client ID first.';return render()}localStorage.setItem('pc_cid',c);if(tok)return pull();if(!window.google){msg='Google script not loaded (check internet).';return render()}
- tc=google.accounts.oauth2.initTokenClient({client_id:c,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.access_token){tok=r.access_token;pull()}else{msg='Google sign-in failed.';render()}},error_callback:()=>{sync='Not connected';render()}});tc.requestAccessToken({prompt:''})}
+function connect(force){const c=getCid();if(!c)return askCid(()=>connect(force));if(tok&&!force)return pull();if(!window.google){msg='Google script not loaded (check internet).';return render()}
+ tc=google.accounts.oauth2.initTokenClient({client_id:c,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.access_token){tok=r.access_token;FID=null;who();pull()}else{msg='Google sign-in failed.';render()}},error_callback:()=>{sync='Not connected';render()}});tc.requestAccessToken({prompt:force?'select_account':''})}
 function gx(u,o={}){o.headers={Authorization:'Bearer '+tok,...(o.headers||{})};return fetch(u,o).then(r=>{if(r.status===401){tok=null;sync='Session expired. Tap Reconnect.';render();throw 0}if(!r.ok)throw 0;return r})}
 function pull(){sync='Syncing…';top_();gx('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent("name='physiocare-data.json' and trashed=false")+'&fields=files(id)').then(r=>r.json()).then(j=>{
  if(j.files.length){FID=j.files[0].id;return gx('https://www.googleapis.com/drive/v3/files/'+FID+'?alt=media').then(r=>r.json()).then(d=>{if(d.rev>S.rev&&confirm('Drive has newer data than this device. Use the Drive version?')){S=d;norm();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}return push()})}
