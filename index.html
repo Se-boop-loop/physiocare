@@ -62,7 +62,8 @@ function norm(){S.patients=S.patients||[];S.appts=S.appts||[];S.docs=S.docs||[];
  if(S.v<3){S.inv.forEach(i=>{i.kind=i.kind||'manual'});
   S.appts.filter(a=>a.paid).forEach(a=>{const f=+a.fee||(pat(a.pid)||{}).fee||0;if(f>0){const id=uid(),d=a.paidOn||a.date;S.inv.push({id,no:nextNo(),pid:a.pid,date:d,kind:'auto',sessions:1,price:f,disc:0,total:f,sess:[a.id]});S.pay.push({id:uid(),pid:a.pid,inv:id,amt:f,date:d,method:'cash'});a.inv=id}});
   S.appts.forEach(a=>{delete a.paid;delete a.paidOn});S.v=3}}
-try{const r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){}norm();
+const COLS=['patients','appts','docs','inv','pay'];let SNAP={};
+try{const r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){}norm();mkSnap();
 const done=a=>a.status==='completed'&&(a.tc==='yes'||a.tc==='partial'),act=a=>['booked','confirmed','completed'].includes(a.status),isC=a=>a.status.startsWith('cancelled'),OPEN=['booked','confirmed'];
 const st=a=>new Date(a.date+'T'+a.time).getTime(),en=a=>st(a)+a.dur*60000,byT=(a,b)=>st(a)-st(b);
 const conflict=n=>S.appts.find(a=>a.id!==n.id&&act(a)&&act(n)&&st(a)<en(n)&&st(n)<en(a));
@@ -82,8 +83,8 @@ function ledger(pid){const inv=S.inv.filter(i=>i.pid===pid),credit=sum(inv.filte
 const pendAll=()=>sum(S.patients,p=>ledger(p.id).pending);
 const billedM=(m,pid)=>S.patients.filter(p=>!pid||p.id===pid).reduce((t,p)=>{const L=ledger(p.id);return t+sum(L.inv.filter(i=>i.date.slice(0,7)===m),i=>i.total)+sum(L.unc.filter(a=>a.date.slice(0,7)===m),efee)},0);
 const recM=(m,pid)=>sum(S.pay.filter(x=>x.date.slice(0,7)===m&&(!pid||x.pid===pid)),x=>x.amt);
-function save(){S.rev=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}sync=tok?'Syncing…':'Saved on this device';clearTimeout(tm);if(tok)tm=setTimeout(push,1500);top_()}
-const top_=()=>{$('st').textContent=locked?'':sync};
+function save(){track();S.rev=Date.now();chg++;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}localStorage.setItem('pc_dirty','1');dailySnap();clearTimeout(tm);if(tok)tm=setTimeout(syncNow,1500);top_()}
+const top_=()=>{const e=$('st');if(!e)return;e.textContent=locked?'':stat();e.style.color=/^✓/.test(e.textContent)?'#d1fae5':'#fde68a';e.style.fontWeight='600'};
 /* navigation with working back button */
 function go(x,id,init){history.pushState({v:x,id},'');setV(x,id,init)}
 function repl(x,id,init){history.replaceState({v:x,id},'');setV(x,id,init)}
@@ -93,7 +94,7 @@ const NAV=[['dash','Home','🏠','#0d9488'],['patients','Patients','👥','#3b82
 function render(){$('bk').style.display=(view==='dash'||locked)?'none':'';
  if(locked){$('nav').innerHTML='';$('app').innerHTML=lockv();top_();return}
  $('nav').innerHTML=NAV.map(n=>`<button style="--c:${n[3]}" class="${(GRP[view]||view)===n[0]?'on':''}" onclick="go('${n[0]}')"><span class="ic">${n[2]}</span>${n[1]}</button>`).join('');
- $('app').innerHTML=V[view]();if(view==='iv')drawInv();if(view==='pay')recalc();top_()}
+ $('app').innerHTML=V[view]();if(view==='iv')drawInv();if(view==='pay')recalc();if(view==='sync'&&tok&&Date.now()-bkT>60000)loadBk();top_()}
 const er=()=>(msg?`<div class="err">${msg}</div>`:'')+(ok?`<div class="note">${ok}</div>`:'');
 /* form helpers: typed values live in F so errors never erase them */
 const inp=(k,l,t='text',ex='')=>`<div><label>${l}</label><input type="${t}" ${ex} value="${esc(F[k]??'')}" oninput="F['${k}']=this.value" onchange="F['${k}']=this.value"></div>`;
@@ -114,7 +115,7 @@ const tsel=(k,l)=>sel(k,l,[['','Select time'],...(F[k]&&!TS.includes(F[k])?[F[k]
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('pc1:'+s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
 function lockv(){const has=localStorage.getItem('pc_pin'),I='type="password" inputmode="numeric" maxlength="6" style="text-align:center;font-size:22px"';
  return`<div style="max-width:320px;margin:40px auto;text-align:center"><h2 style="font-size:22px">${has?'Enter PIN':'Create a PIN'}</h2><p class="mu">${has?'PhysioCare is locked.':'Choose a 4–6 digit PIN to protect the app on this device.'}</p>${er()}<input id="pin" ${I} placeholder="PIN">${has?'':`<br><br><input id="pin2" ${I} placeholder="Repeat PIN">`}<br><br><button class="p" style="width:100%" onclick="${has?'unlock()':'setPin()'}">${has?'Unlock':'Save PIN'}</button>${has?'<p><a href="#" onclick="forgot();return false">Forgot PIN?</a></p>':''}</div>`}
-async function unlock(){if(await sha(v('pin'))===localStorage.getItem('pc_pin')){locked=false;last=Date.now();msg='';render()}else{msg='Wrong PIN.';render()}}
+async function unlock(){if(await sha(v('pin'))===localStorage.getItem('pc_pin')){locked=false;last=Date.now();msg='';render();if(tok&&Date.now()<tokExp)syncNow();else autoConnect()}else{msg='Wrong PIN.';render()}}
 async function setPin(){const a=v('pin'),b=v('pin2');if(!/^\d{4,6}$/.test(a))return fail('PIN must be 4 to 6 digits.');if(a!==b)return fail('The two PINs do not match.');localStorage.setItem('pc_pin',await sha(a));locked=false;msg='';render()}
 function forgot(){const c=getCid();if(!c||!window.google)return alert('Resetting needs your Google sign-in saved on this device. Your data is safe in Google Drive.');
  google.accounts.oauth2.initTokenClient({client_id:c,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.access_token){tok=r.access_token;localStorage.removeItem('pc_pin');msg='Signed in with Google. Create a new PIN.';render()}}}).requestAccessToken({prompt:''})}
@@ -133,7 +134,7 @@ function markDone(id){const a=S.appts.find(x=>x.id===id);a.status='completed';a.
 function dash(){const t=today(),m=t.slice(0,7),inR=(lo,hi,f)=>S.appts.filter(a=>a.date>=lo&&a.date<=hi&&(!f||f(a))),
  ta=inR(t,t,act).sort(byT),nx=inR(tomorrow(),tomorrow(),a=>act(a)&&a.status!=='completed').sort(byT),n5=inR(dOff(2),dOff(6),a=>OPEN.includes(a.status)).sort(byT),p5=inR(dOff(-5),dOff(-1)).sort((a,b)=>byT(b,a)),
  rg=(a,b)=>fd(dOff(a)).slice(0,-5)+' – '+fd(dOff(b)).slice(0,-5);
- return(getCid()&&!tok?`<div class="note">Google Drive is not connected. <button class="s sm" onclick="connect()">Reconnect</button></div>`:'')+
+ return bannerSync()+
  `<h2>Overview</h2><div class="grid"><div class="card"><b>${ta.length}</b><span>Today's appointments</span></div><div class="card"><b>${S.appts.filter(a=>a.date.slice(0,7)===m&&done(a)).length}</b><span>Completed sessions (month)</span></div><div class="card"><b>${S.appts.filter(a=>a.date.slice(0,7)===m&&OPEN.includes(a.status)).length}</b><span>To be completed (month)</span></div><div class="card"><b>${money(pendAll())}</b><span>Pending payments</span></div><div class="card"><b>${S.patients.filter(p=>p.reg.slice(0,7)===m).length}</b><span>New patients (month)</span></div></div>
  <h2>Quick actions</h2><button class="p" onclick="go('pf',null,{})">Add Patient</button> <button class="p" onclick="go('appts')">Book Appointment</button> <button class="p" onclick="go('pay')">Collect Payment</button>
  <h2>Today's appointments</h2>${atab(ta)}<br>
@@ -254,24 +255,91 @@ function reports(){const rm=F.rm||today().slice(0,7),A=S.appts.filter(a=>a.date.
  <h2>Patient-wise</h2>${A.length?`<div class="tbl"><table><tr><th>Patient</th><th>Booked</th><th>Done</th><th>Canc.</th><th>No-show</th><th>Billed</th><th>Received</th><th>Pending now</th></tr>${ids.map(i=>{const r=rep(i,A),p=pat(i);return`<tr><td>${esc(p.name)}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${money(billedM(rm,i))}</td><td>${money(recM(rm,i))}</td><td>${money(ledger(i).pending)}</td></tr>`}).join('')}</table></div><br><button class="s" onclick="csv()">Export CSV</button><p class="note">Booked appointments show ₹0 until they are marked Done. Billed, Received and Pending use the same ledger as the Home, Patients and Payments pages, so they always agree.</p>`:'<div class="empty">No appointments this month.</div>'}`}
 function csv(){const rm=F.rm||today().slice(0,7),A=S.appts.filter(a=>a.date.slice(0,7)===rm);dl('report-'+rm+'.csv',['Patient,ID,Booked,Done,Cancelled,No-show,Billed,Received,Pending'].concat([...new Set(A.map(a=>a.pid))].filter(pat).map(i=>{const p=pat(i);return[`"${p.name.replace(/"/g,'""')}"`,p.code,...rep(i,A),billedM(rm,i),recM(rm,i),ledger(i).pending].join(',')})).join('\n'),'text/csv')}
 function dl(n,t,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()}
-/* BACKUP + GOOGLE DRIVE */
+/* BACKUP + GOOGLE DRIVE (merge-based sync) */
 const getCid=()=>CID_BUILTIN||localStorage.getItem('pc_cid')||'';
-const connBox=()=>`<div class="card" style="margin-bottom:10px"><strong>${tok?'● Connected to Google Drive':'○ Not connected'}</strong><br>${localStorage.getItem('pc_acct')?'Drive account: <strong>'+esc(localStorage.getItem('pc_acct'))+'</strong>'+(tok?'':' (last used)'):'No Google account linked yet'}<br><small class="mu">File: physiocare-data.json</small></div>`;
-const syncv=()=>`<h2>Google Drive</h2>${connBox()}<div class="note">${esc(sync)}.</div>${er()}<button class="p" onclick="connect()">${tok?'Sync now':'Connect Google Drive'}</button> ${tok?'<button class="s" onclick="switchAcct()">Switch account</button> ':''}<button class="s sm" onclick="askCid(()=>connect())">Change Client ID</button><h2>Security</h2><button class="s" onclick="chPin()">Change PIN</button> <button class="s" onclick="lockNow()">Lock now</button><h2>Backup</h2><button class="s" onclick="dl('physiocare-backup-'+today()+'.json',JSON.stringify(S),'application/json')">Export backup</button><label>Restore from backup file</label><input type="file" accept=".json" onchange="imp(this)">`;
+const dirty=()=>localStorage.getItem('pc_dirty')==='1';
+let busy=false,again=false,failed=false,tokExp=0,pend=false,BKL=[],bkT=0,rcount='',chg=0,rt=null,lastOK=+localStorage.getItem('pc_lastok')||0;
+const typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+const softRender=()=>{if(typing()){pend=true;top_()}else render()};
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!typing()){pend=false;render()}},300));
+const stat=()=>tok?(busy?'↻ Syncing…':failed?'⚠ Sync failed – retrying':dirty()?'⚠ Not synced yet':'✓ Synced '+new Date(lastOK).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})):(getCid()?'⚠ Drive not connected':'⚠ Not backed up');
+const bannerSync=()=>!tok?`<div class="err">⚠ ${getCid()?'Google Drive is not connected':'Your data is not backed up'}. Your latest changes are only on this device. <button class="s sm" onclick="connect()">${getCid()?'Reconnect':'Connect'}</button></div>`:(dirty()&&!busy?`<div class="note">Changes waiting to upload… <button class="s sm" onclick="syncNow(true)">Sync now</button></div>`:'');
+/* change tracking: every record remembers when it last changed; deletions are remembered too */
+const rj=r=>JSON.stringify(r,(k,v)=>k==='_u'?undefined:v);
+function mkSnap(){SNAP={};COLS.forEach(c=>{SNAP[c]={};(S[c]||[]).forEach(r=>SNAP[c][r.id]=rj(r))})}
+function track(){const now=Date.now();S.del=S.del||{};COLS.forEach(c=>{const have={};S[c].forEach(r=>{have[r.id]=1;const j=rj(r);if(SNAP[c][r.id]!==j){r._u=now;SNAP[c][r.id]=j}});Object.keys(SNAP[c]).forEach(id=>{if(!have[id]){S.del[id]={c,t:now};delete SNAP[c][id]}})})}
+const sig=o=>COLS.map(c=>(o[c]||[]).map(r=>r.id+':'+(r._u||0)).sort().join(',')).join('|')+'#'+Object.keys(o.del||{}).sort().join(',');
+const cnt=o=>(o.patients||[]).length+' patients · '+(o.appts||[]).length+' appointments';
+function normObj(o){const k=S;S=o;try{norm()}finally{S=k}return o}
+function dedupe(M){const fix=(arr,key,mk)=>{const seen=new Set();arr.slice().sort((a,b)=>(a._u||0)-(b._u||0)).forEach(r=>{if(seen.has(r[key])){r[key]=mk(arr);r._u=Date.now()}seen.add(r[key])})};
+ fix(M.patients,'code',a=>'PC-'+(Math.max(1000,...a.map(p=>+String(p.code).slice(3)||0))+1));fix(M.inv,'no',a=>'INV-'+new Date().getFullYear()+'-'+String(Math.max(0,...a.map(i=>+String(i.no).slice(-5)||0))+1).padStart(5,'0'))}
+function merge(L,R){const dl={};[R.del||{},L.del||{}].forEach(d=>Object.keys(d).forEach(id=>{if(!dl[id]||d[id].t>dl[id].t)dl[id]=d[id]}));const cut=Date.now()-90*864e5;Object.keys(dl).forEach(id=>{if(dl[id].t<cut)delete dl[id]});
+ const M={...R,...L};
+ COLS.forEach(c=>{const rm=new Map((R[c]||[]).map(r=>[r.id,r])),out=[],seen=new Set();
+  (L[c]||[]).forEach(l=>{const r=rm.get(l.id);seen.add(l.id);out.push(!r?l:(((l._u||0)>(r._u||0))||((l._u||0)===(r._u||0)&&(L.rev||0)>=(R.rev||0))?l:r))});
+  (R[c]||[]).forEach(r=>{if(!seen.has(r.id))out.push(r)});
+  M[c]=out.filter(r=>{const t=dl[r.id];return !t||(r._u||0)>t.t})});
+ Object.keys(dl).forEach(id=>{if(COLS.some(c=>M[c].some(x=>x.id===id)))delete dl[id]});
+ M.del=dl;M.rev=Math.max(L.rev||0,R.rev||0);M.v=Math.max(L.v||3,R.v||3);dedupe(M);return M}
+/* local safety copies */
+function snaps(){try{return JSON.parse(localStorage.getItem('pc_snaps')||'[]')}catch(e){return[]}}
+function snap(label){try{const a=snaps();a.unshift({t:Date.now(),label,data:JSON.stringify(S)});while(a.length>4)a.pop();localStorage.setItem('pc_snaps',JSON.stringify(a))}catch(e){try{localStorage.setItem('pc_snaps','[]')}catch(x){}}}
+function dailySnap(){if(localStorage.getItem('pc_snapday')!==today()){localStorage.setItem('pc_snapday',today());snap('daily')}}
+/* connection */
 function askCid(then){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:99';
  o.innerHTML=`<div style="background:var(--bg);color:var(--ink);border-radius:16px;padding:20px;max-width:420px;width:100%"><h2 style="margin-top:0">Google OAuth Client ID</h2><p class="mu" style="font-size:14px">Paste the Client ID from Google Cloud (it ends with .apps.googleusercontent.com). It is saved on this device. To use it on every device automatically, put it in config.json (see SETUP).</p><input id="cidv" type="password" placeholder="xxxx.apps.googleusercontent.com" value="${esc(localStorage.getItem('pc_cid')||'')}"><br><br><button class="p" id="cidok">Save &amp; connect</button> <button class="s" id="cidno">Cancel</button></div>`;
  document.body.appendChild(o);$('cidno').onclick=()=>o.remove();$('cidok').onclick=()=>{const c=$('cidv').value.trim();if(!/\.apps\.googleusercontent\.com$/.test(c)){$('cidv').style.borderColor='#e11d48';return}localStorage.setItem('pc_cid',c);o.remove();if(then)then()}}
-const switchAcct=()=>{if(confirm('Switch Google account? The data on this device will be synced to the new account\'s Drive.'))connect(true)};
-function who(){gx('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)').then(r=>r.json()).then(j=>{if(j.user)localStorage.setItem('pc_acct',j.user.emailAddress);render()}).catch(()=>{})}
+const switchAcct=()=>{if(confirm('Switch Google account? Your data is merged with whatever is already in the new account\'s Drive.'))connect(true)};
+function who(){gx('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)').then(r=>r.json()).then(j=>{if(j.user)localStorage.setItem('pc_acct',j.user.emailAddress);softRender()}).catch(()=>{})}
+const autoConnect=()=>{if(getCid()&&!tok)try{connect(false,true)}catch(e){}};
+function connect(force,quiet){const c=getCid();if(!c){if(quiet)return;return askCid(()=>connect(force))}if(tok&&!force&&Date.now()<tokExp)return syncNow(true);
+ if(!window.google){if(!quiet){msg='Google script not loaded (check internet).';render()}return}
+ tc=google.accounts.oauth2.initTokenClient({client_id:c,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.access_token){tok=r.access_token;tokExp=Date.now()+((+r.expires_in||3600)-90)*1000;FID=null;failed=false;who();syncNow(true)}else if(!quiet){msg='Google sign-in failed.';render()}},error_callback:()=>{if(!quiet){msg='Could not sign in to Google.';render()}top_()}});
+ tc.requestAccessToken({prompt:force?'select_account':''})}
+function gx(u,o={}){o.headers={Authorization:'Bearer '+tok,...(o.headers||{})};return fetch(u,o).then(r=>{if(r.status===401){tok=null;softRender();throw 0}if(!r.ok)throw 0;return r})}
+/* the sync: download Drive copy, MERGE with this device, upload only if different. Never replaces blindly. */
+async function syncNow(manual){
+ if(tok&&Date.now()>tokExp)tok=null;
+ if(!tok){if(manual){msg='Not connected – tap Connect / Reconnect.';render()}else top_();return}
+ if(busy){again=true;return}
+ busy=true;failed=false;top_();let changed=false;const c0=chg;
+ try{
+  const j=await(await gx('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent("name='physiocare-data.json' and trashed=false")+'&fields=files(id)')).json();let Rm=null;
+  if(j.files.length){FID=j.files[0].id;const t=await(await gx('https://www.googleapis.com/drive/v3/files/'+FID+'?alt=media')).text();if(t.trim()){try{Rm=JSON.parse(t)}catch(e){throw new Error('unreadable')}}}
+  else FID=(await(await gx('https://www.googleapis.com/drive/v3/files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'physiocare-data.json',mimeType:'application/json'})})).json()).id;
+  if(Rm&&(Rm.patients||Rm.appts)){Rm=normObj(Rm);const M=merge(S,Rm);if(sig(M)!==sig(S)){snap('before-merge');S=M;mkSnap();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}changed=true}rcount=cnt(Rm)}
+  if(!Rm||sig(S)!==sig(Rm)){await gx('https://www.googleapis.com/upload/drive/v3/files/'+FID+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)});rcount=cnt(S)}
+  if(chg===c0)localStorage.setItem('pc_dirty','0');
+  lastOK=Date.now();localStorage.setItem('pc_lastok',lastOK);sync='Synced '+new Date().toLocaleTimeString();dailyBackup()
+ }catch(e){failed=!!tok;sync='Sync failed';clearTimeout(rt);if(tok)rt=setTimeout(()=>syncNow(),30000)}
+ busy=false;if(again){again=false;setTimeout(syncNow,300)}
+ if(changed||manual||view==='sync'||view==='dash')softRender();else top_()}
+async function dailyBackup(){if(localStorage.getItem('pc_bk')===today())return;try{const name='physiocare-backup-'+today()+'.json',b='pcb'+uid();
+ await gx('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:`--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name,mimeType:'application/json'})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(S)}\r\n--${b}--`});localStorage.setItem('pc_bk',today());
+ const l=await(await gx('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent("name contains 'physiocare-backup-' and trashed=false")+'&orderBy=name desc&fields=files(id,name)&pageSize=100')).json();
+ for(const f of l.files.slice(14))await gx('https://www.googleapis.com/drive/v3/files/'+f.id,{method:'DELETE'}).catch(()=>{});bkT=0}catch(e){}}
+async function loadBk(){bkT=Date.now();try{const l=await(await gx('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent("name contains 'physiocare-backup-' and trashed=false")+'&orderBy=name desc&fields=files(id,name)&pageSize=30')).json();BKL=l.files;const e=$('bklist');if(e&&view==='sync')e.innerHTML=bkHtml()}catch(e){}}
+const bkHtml=()=>BKL.length?BKL.map(f=>`<div class="ck" style="justify-content:space-between"><span>${esc(f.name.replace('physiocare-backup-','').replace('.json',''))}</span><button class="s sm" onclick="restBk('${f.id}')">Restore missing</button></div>`).join(''):(tok?'<div class="empty">None yet – the first one is made after your next sync.</div>':'<div class="empty">Connect Google Drive to see them.</div>');
+const restBk=id=>gx('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media').then(r=>r.json()).then(d=>recoverFrom(d)).catch(()=>alert('Could not read that backup.'));
+const restSnap=i=>{try{recoverFrom(JSON.parse(snaps()[i].data))}catch(e){alert('Could not read that copy.')}};
+/* recovery adds records that are missing; it never removes or overwrites what you have now */
+function recoverFrom(d){d=normObj(d);const add=COLS.map(c=>(d[c]||[]).filter(r=>!S[c].some(x=>x.id===r.id))),tot=add.reduce((t,x)=>t+x.length,0);
+ if(!tot)return alert('Nothing to add – everything in this backup is already in the app.');
+ if(!confirm(`Add ${add[0].length} patient(s), ${add[1].length} appointment(s) and ${tot-add[0].length-add[1].length} other record(s) from this backup? Nothing you have now is removed.`))return;
+ snap('before-restore');S.del=S.del||{};COLS.forEach((c,i)=>add[i].forEach(r=>{S[c].push({...r,_u:Date.now()});delete S.del[r.id]}));mkSnap();save();render();alert('Restored. It will sync to Drive if connected.')}
+function imp(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.patients||!d.appts)throw 0;recoverFrom(d)}catch(e){fail('Not a valid backup file.')}};r.readAsText(f)}
 function chPin(){const p=prompt('New PIN (4 to 6 digits):');if(p===null)return;if(!/^\d{4,6}$/.test(p))return alert('PIN must be 4 to 6 digits.');sha(p).then(h=>{localStorage.setItem('pc_pin',h);alert('PIN changed.')})}
-function imp(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.patients||!d.appts)throw 0;if(confirm('Replace current data with this backup?')){S=d;norm();save();go('dash')}}catch(e){fail('Not a valid backup file.')}};r.readAsText(f)}
-function connect(force){const c=getCid();if(!c)return askCid(()=>connect(force));if(tok&&!force)return pull();if(!window.google){msg='Google script not loaded (check internet).';return render()}
- tc=google.accounts.oauth2.initTokenClient({client_id:c,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.access_token){tok=r.access_token;FID=null;who();pull()}else{msg='Google sign-in failed.';render()}},error_callback:()=>{sync='Not connected';render()}});tc.requestAccessToken({prompt:force?'select_account':''})}
-function gx(u,o={}){o.headers={Authorization:'Bearer '+tok,...(o.headers||{})};return fetch(u,o).then(r=>{if(r.status===401){tok=null;sync='Session expired. Tap Reconnect.';render();throw 0}if(!r.ok)throw 0;return r})}
-function pull(){sync='Syncing…';top_();gx('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent("name='physiocare-data.json' and trashed=false")+'&fields=files(id)').then(r=>r.json()).then(j=>{
- if(j.files.length){FID=j.files[0].id;return gx('https://www.googleapis.com/drive/v3/files/'+FID+'?alt=media').then(r=>r.json()).then(d=>{if(d.rev>S.rev&&confirm('Drive has newer data than this device. Use the Drive version?')){S=d;norm();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}return push()})}
- return gx('https://www.googleapis.com/drive/v3/files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'physiocare-data.json',mimeType:'application/json'})}).then(r=>r.json()).then(f=>{FID=f.id;return push()})}).catch(()=>{sync=tok?'Sync failed':'Not connected';render()})}
-function push(){if(!tok||!FID)return;return gx('https://www.googleapis.com/upload/drive/v3/files/'+FID+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)}).then(()=>{sync='Synced to Google Drive '+new Date().toLocaleTimeString();render()}).catch(()=>{sync='Sync failed – will retry on next change';top_()})}
+/* automatic triggers */
+setInterval(()=>{if(tok&&Date.now()>tokExp){tok=null;softRender()}else if(tok&&!locked&&!document.hidden)syncNow()},120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!locked){if(tok&&Date.now()<tokExp)syncNow();else autoConnect()}});
+/* backup tab */
+const fmtT=t=>t?new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'never';
+const connBox=()=>`<div class="card" style="margin-bottom:10px"><strong>${tok?'● Connected to Google Drive':'○ Not connected'}</strong><br>${localStorage.getItem('pc_acct')?'Drive account: <strong>'+esc(localStorage.getItem('pc_acct'))+'</strong>'+(tok?'':' (last used)'):'No Google account linked yet'}<br><small class="mu">File: physiocare-data.json</small></div>`;
+const syncv=()=>`<h2>Google Drive</h2>${connBox()}${er()}<div class="card" style="margin-bottom:10px;line-height:1.7">Status: <strong>${esc(stat())}</strong><br>Last successful sync: <strong>${fmtT(lastOK)}</strong><br>Changes not yet uploaded: <strong>${dirty()?'Yes':'None'}</strong><br>This device: ${cnt(S)}<br>Google Drive (at last sync): ${rcount||'—'}</div><button class="p" onclick="${tok?'syncNow(true)':'connect()'}">${tok?'Sync now':'Connect Google Drive'}</button> ${tok?'<button class="s" onclick="switchAcct()">Switch account</button> ':''}<button class="s sm" onclick="askCid(()=>connect())">Change Client ID</button>
+ <h2>Security</h2><button class="s" onclick="chPin()">Change PIN</button> <button class="s" onclick="lockNow()">Lock now</button>
+ <h2>Backups &amp; recovery</h2><button class="s" onclick="dl('physiocare-backup-'+today()+'.json',JSON.stringify(S),'application/json')">Export backup file</button><label>Add missing records from a backup file</label><input type="file" accept=".json" onchange="imp(this)">
+ <h3 style="font-size:15px;margin:16px 0 4px">Daily backups on Google Drive (last 14)</h3><div id="bklist">${bkHtml()}</div>
+ <h3 style="font-size:15px;margin:16px 0 4px">Safety copies on this device</h3>${snaps().length?snaps().map((x,i)=>`<div class="ck" style="justify-content:space-between"><span>${fmtT(x.t)} · ${x.label}</span><button class="s sm" onclick="restSnap(${i})">Restore missing</button></div>`).join(''):'<div class="empty">None yet.</div>'}`;
 const V={dash,patients,pd:pdet,pf,appts,ae,ac,pay,iv,reports,sync:syncv};
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
 fetch('config.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{if(j.cid&&/\.apps\.googleusercontent\.com$/.test(j.cid.trim()))localStorage.setItem('pc_cid',j.cid.trim())}).catch(()=>{});
