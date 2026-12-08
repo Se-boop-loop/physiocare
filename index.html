@@ -41,6 +41,8 @@ input::-webkit-calendar-picker-indicator{cursor:pointer;width:22px;height:22px}
 </style></head><body>
 <header><button id="bk" class="s" onclick="history.back()" style="display:none">← Back</button><h1>PhysioCare</h1><span id="st" class="mu" style="font-size:12px"></span></header>
 <main id="app"></main><nav id="nav"></nav>
+<script>window.PC_VER='2026-12-07b';window.onerror=function(m,u,l){var a=document.getElementById('app');if(a)a.innerHTML='<div style="margin:16px;padding:14px;border-radius:12px;background:#f6d9d3;color:#7a2a1d"><b>PhysioCare could not start</b><br>'+String(m).replace(/</g,'&lt;')+' (line '+l+')<br><small>Version '+PC_VER+'. Your data is safe on this device. Please send me a screenshot of this message.</small></div>'};
+setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())a.innerHTML='<div style="margin:16px;padding:14px;border-radius:12px;background:#fef3c7;color:#78350f"><b>The app did not load</b><br>Close this page and reopen it. If it stays blank, open the address in Safari (not inside another app) and refresh.<br><small>Version '+PC_VER+'</small></div>'},2500)</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 const K='physiocare_data',CID_BUILTIN='';
@@ -63,7 +65,7 @@ function norm(){S.patients=S.patients||[];S.appts=S.appts||[];S.docs=S.docs||[];
   S.appts.filter(a=>a.paid).forEach(a=>{const f=+a.fee||(pat(a.pid)||{}).fee||0;if(f>0){const id=uid(),d=a.paidOn||a.date;S.inv.push({id,no:nextNo(),pid:a.pid,date:d,kind:'auto',sessions:1,price:f,disc:0,total:f,sess:[a.id]});S.pay.push({id:uid(),pid:a.pid,inv:id,amt:f,date:d,method:'cash'});a.inv=id}});
   S.appts.forEach(a=>{delete a.paid;delete a.paidOn});S.v=3}}
 const COLS=['patients','appts','docs','inv','pay'];let SNAP={};
-try{const r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){}norm();mkSnap();
+try{const r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){}norm();
 const done=a=>a.status==='completed'&&(a.tc==='yes'||a.tc==='partial'),act=a=>['booked','confirmed','completed'].includes(a.status),isC=a=>a.status.startsWith('cancelled'),OPEN=['booked','confirmed'];
 const st=a=>new Date(a.date+'T'+a.time).getTime(),en=a=>st(a)+a.dur*60000,byT=(a,b)=>st(a)-st(b);
 const conflict=n=>S.appts.find(a=>a.id!==n.id&&act(a)&&act(n)&&st(a)<en(n)&&st(n)<en(a));
@@ -336,12 +338,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!locked){
 const fmtT=t=>t?new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'never';
 const connBox=()=>`<div class="card" style="margin-bottom:10px"><strong>${tok?'● Connected to Google Drive':'○ Not connected'}</strong><br>${localStorage.getItem('pc_acct')?'Drive account: <strong>'+esc(localStorage.getItem('pc_acct'))+'</strong>'+(tok?'':' (last used)'):'No Google account linked yet'}<br><small class="mu">File: physiocare-data.json</small></div>`;
 const syncv=()=>`<h2>Google Drive</h2>${connBox()}${er()}<div class="card" style="margin-bottom:10px;line-height:1.7">Status: <strong>${esc(stat())}</strong><br>Last successful sync: <strong>${fmtT(lastOK)}</strong><br>Changes not yet uploaded: <strong>${dirty()?'Yes':'None'}</strong><br>This device: ${cnt(S)}<br>Google Drive (at last sync): ${rcount||'—'}</div><button class="p" onclick="${tok?'syncNow(true)':'connect()'}">${tok?'Sync now':'Connect Google Drive'}</button> ${tok?'<button class="s" onclick="switchAcct()">Switch account</button> ':''}<button class="s sm" onclick="askCid(()=>connect())">Change Client ID</button>
- <h2>Security</h2><button class="s" onclick="chPin()">Change PIN</button> <button class="s" onclick="lockNow()">Lock now</button>
+ <h2>Security</h2><p class="mu" style="font-size:12px">App version ${window.PC_VER}</p><button class="s" onclick="chPin()">Change PIN</button> <button class="s" onclick="lockNow()">Lock now</button>
  <h2>Backups &amp; recovery</h2><button class="s" onclick="dl('physiocare-backup-'+today()+'.json',JSON.stringify(S),'application/json')">Export backup file</button><label>Add missing records from a backup file</label><input type="file" accept=".json" onchange="imp(this)">
  <h3 style="font-size:15px;margin:16px 0 4px">Daily backups on Google Drive (last 14)</h3><div id="bklist">${bkHtml()}</div>
  <h3 style="font-size:15px;margin:16px 0 4px">Safety copies on this device</h3>${snaps().length?snaps().map((x,i)=>`<div class="ck" style="justify-content:space-between"><span>${fmtT(x.t)} · ${x.label}</span><button class="s sm" onclick="restSnap(${i})">Restore missing</button></div>`).join(''):'<div class="empty">None yet.</div>'}`;
 const V={dash,patients,pd:pdet,pf,appts,ae,ac,pay,iv,reports,sync:syncv};
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
 fetch('config.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{if(j.cid&&/\.apps\.googleusercontent\.com$/.test(j.cid.trim()))localStorage.setItem('pc_cid',j.cid.trim())}).catch(()=>{});
+mkSnap();
 render();
 </script></body></html>
